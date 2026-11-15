@@ -2,6 +2,24 @@
 
 Newest first. Versions 1.1 to 1.10, then 2.1, 2.2... (see `version.txt`).
 
+## 2.3
+
+Accuracy for the words you type wrong:
+
+- **its / it's, your / you're, their / they're, lets / let's.** Fixed where the words prove it:
+  `its been`, `its not`, `its very good`, `its fine to`, `its fine.`, `I think its ok`, `your not`, `your right about`,
+  `their going to`, `lets go`. Where a noun could follow (`its fine china`, `its true value`, `its about page`,
+  `your doing`, `she lets go`) it stays as typed. Typed in capitals, the fix stays in capitals (`ITS NOT OK` -> `IT'S NOT OK`).
+- **A key that bounced in the middle of a word** is fixed: `acccident`, `asssume`, `wallls`, `sorrry`. Words stretched on
+  purpose (`sooo`, `yesss`, `heyyy`, `hmmm`) are still left alone.
+- **Words typed without a vowel**: `wht` -> `what`, `hgh` -> `high`, `npt` -> `not`. A switch in Settings >
+  Corrections turns it off; common abbreviations (`pls`, `msg`, `ppl`, `gps`, `css`, `npm` and about 100 more) and the
+  ones in the test lists are never touched, and it is off in "Careful programs".
+- `te` becomes `the`.
+- Measured: on the project's own misspelling list 96.8% -> 97.3% right; on a realistic benchmark of 4,000 slips of
+  common words 71.5% -> 73.6% (11% of those slips turn into another real word, which no spell checker can fix).
+  595 -> 611 typing and must-not-change tests.
+
 ## 2.2
 
 - **New look.** The settings window is redesigned: a side menu (General, Corrections,

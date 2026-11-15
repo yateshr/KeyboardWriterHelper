@@ -509,3 +509,5 @@
 "hgh quality " => "high quality "
 "wht is this " => "what is this "
 "I npt sure " => "I not sure "
+
+"over te hill " => "over the hill "

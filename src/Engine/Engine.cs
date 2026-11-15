@@ -1464,7 +1464,10 @@ namespace KeyboardWriterHelper
         // still checked, but only with the ranker's strictest settings: "wht" -> "what", "hgh" -> "high".
         bool VowellessChecked(string w)
         {
-            if (!FixVowelless || w.Length < 3 || w.Length > 6 || NeverCorrect.Contains(w)) return false;
+            if (NeverCorrect.Contains(w)) return false;
+            // A fix listed by hand ("th" -> "the") applies whatever the letters are.
+            if (CommonFixes.ContainsKey(w)) return true;
+            if (!FixVowelless || w.Length < 3 || w.Length > 6) return false;
             foreach (char c in w)
                 if (!char.IsLower(c)) return false;
             return true;
