@@ -232,6 +232,8 @@ namespace KeyboardWriterHelper
         public volatile bool FixTwoCapitals = true;
         // The built-in two-word fixes ("their is" -> "there is").
         public volatile bool FixPhrases = true;
+        // Check words with no vowel at all ("wht" -> "what"), which are otherwise taken for abbreviations.
+        public volatile bool FixVowelless = true;
         // Two spaces after a word become ". ".
         public volatile bool DoubleSpacePeriod;
         public volatile bool SmartDashes;
@@ -628,8 +630,8 @@ namespace KeyboardWriterHelper
                 w = w.Substring(0, 1) + char.ToLowerInvariant(w[1]) + w.Substring(2);
                 break;
             }
-            if (!HasVowel(w) || HasTripledLetter(w) || NeverCorrect.Contains(w) || CommonFixes.ContainsKey(w)) return;
-            Prefetch(w, ContextSnapshot(), char.IsUpper(w[0]) || w.Length <= Ranker.ShortWord);
+            if ((!HasVowel(w) && !VowellessChecked(w)) || IsStretched(w) || NeverCorrect.Contains(w) || CommonFixes.ContainsKey(w)) return;
+            Prefetch(w, ContextSnapshot(), char.IsUpper(w[0]) || w.Length <= Ranker.ShortWord || !HasVowel(w));
         }
 
         // "i" and its contractions as the pronoun: "I", "I'm", "I'd", "I'll",
@@ -1372,7 +1374,7 @@ namespace KeyboardWriterHelper
                 w = w.Substring(0, 1) + char.ToLowerInvariant(w[1]) + w.Substring(2);
             }
             // Abbreviations (npm, ctx, dr) and stretched words (sooo) are not misspellings.
-            if (!HasVowel(w) || HasTripledLetter(w)) return null;
+            if ((!HasVowel(w) && !VowellessChecked(w)) || IsStretched(w)) return null;
             if (NeverCorrect.Contains(w)) return slip ? w : null;
 
             bool capitalised = char.IsUpper(w[0]);
@@ -1389,7 +1391,7 @@ namespace KeyboardWriterHelper
             }
             else if (!CommonFixes.TryGetValue(w, out fix))
             {
-                Suggestion s = suggest(w, ContextSnapshot(), capitalised || w.Length <= Ranker.ShortWord);
+                Suggestion s = suggest(w, ContextSnapshot(), capitalised || w.Length <= Ranker.ShortWord || !HasVowel(w));
                 if (s == null) return null;
                 fix = s.Fix;
                 // A capital mid-sentence is most likely a name: only accept a fix
@@ -1454,6 +1456,40 @@ namespace KeyboardWriterHelper
         {
             foreach (char c in w)
                 if ("aeiouyAEIOUY".IndexOf(c) >= 0) return true;
+            return false;
+        }
+
+        // A word with no vowel is usually an abbreviation (npm, ctx, pls, msg), so by default it is left alone.
+        // With FixVowelless on, a lower-case one of 3 to 6 letters that is not on the never-correct list is
+        // still checked, but only with the ranker's strictest settings: "wht" -> "what", "hgh" -> "high".
+        bool VowellessChecked(string w)
+        {
+            if (!FixVowelless || w.Length < 3 || w.Length > 6 || NeverCorrect.Contains(w)) return false;
+            foreach (char c in w)
+                if (!char.IsLower(c)) return false;
+            return true;
+        }
+
+        // A word stretched on purpose ("sooo", "yesss", "hellllo", "waaait"): four or more of one
+        // letter in a row, or three at the end of the word, or three vowels. Three of a consonant
+        // in the middle ("acccident", "wallls") is a key that bounced, so it is a misspelling.
+        static bool IsStretched(string w)
+        {
+            int i = 0;
+            while (i < w.Length)
+            {
+                int j = i;
+                while (j < w.Length && char.ToLowerInvariant(w[j]) == char.ToLowerInvariant(w[i])) j++;
+                int run = j - i;
+                if (run >= 4) return true;
+                if (run == 3)
+                {
+                    bool atEnd = j == w.Length;
+                    bool vowel = "aeiouyAEIOUY".IndexOf(w[i]) >= 0;
+                    if (atEnd || vowel) return true;
+                }
+                i = j;
+            }
             return false;
         }
 

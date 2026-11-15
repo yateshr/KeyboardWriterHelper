@@ -500,3 +500,12 @@
 "its on the table " => "it's on the table "
 "its in the box " => "it's in the box "
 "its at home " => "it's at home "
+
+# ---- a key that bounced in the middle of a word, and words typed without a vowel ----
+"I am sorrry about that " => "I am sorry about that "
+"an acccident happened " => "an accident happened "
+"asssume nothing " => "assume nothing "
+"the wallls are white " => "the walls are white "
+"hgh quality " => "high quality "
+"wht is this " => "what is this "
+"I npt sure " => "I not sure "

@@ -431,6 +431,8 @@ namespace KeyboardWriterHelper
                     o.CapitalizeSentences, delegate(bool v) { o.CapitalizeSentences = v; o.Save(); }),
                 Toggle("Fix two capitals at the start of a word", "THe becomes The.",
                     o.FixTwoCapitals, delegate(bool v) { o.FixTwoCapitals = v; o.Save(); }),
+                Toggle("Fix words typed without vowels", "wht becomes what and hgh becomes high. Turn it off if you type abbreviations of your own; common ones such as pls, msg and ppl are always left alone.",
+                    o.FixVowelless, delegate(bool v) { o.FixVowelless = v; o.Save(); }),
                 Toggle("Fix grammar and phrase mistakes", "The files is becomes the files are. Their is becomes there is.",
                     o.FixPhrases, delegate(bool v) { o.FixPhrases = v; o.Save(); }),
                 Toggle("Let the word before help choose the fix", "Used when several words are possible.",

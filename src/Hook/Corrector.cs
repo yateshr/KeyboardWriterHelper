@@ -436,6 +436,7 @@ namespace KeyboardWriterHelper
             engine.CapitalizeSentences = settings.CapitalizeSentences;
             engine.FixTwoCapitals = settings.FixTwoCapitals;
             engine.FixPhrases = settings.FixPhrases;
+            engine.FixVowelless = settings.FixVowelless;
             engine.DoubleSpacePeriod = settings.DoubleSpacePeriod;
             engine.SmartDashes = settings.SmartDashes;
             engine.SmartArrows = settings.SmartArrows;
@@ -459,6 +460,7 @@ namespace KeyboardWriterHelper
                 engine.CapitalizeSentences = false;
                 engine.FixTwoCapitals = false;
                 engine.FixPhrases = false;
+                engine.FixVowelless = false;
                 engine.DoubleSpacePeriod = false;
                 engine.SmartDashes = false;
                 engine.SmartArrows = false;

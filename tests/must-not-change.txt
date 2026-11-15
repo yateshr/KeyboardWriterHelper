@@ -170,3 +170,15 @@
 "What lets us do this " => "What lets us do this "
 "the dog wagged its tail " => "the dog wagged its tail "
 "the company changed its name " => "the company changed its name "
+
+# ---- stretched words and abbreviations with no vowel stay as typed ----
+"sooo good " => "sooo good "
+"yesss " => "yesss "
+"heyyy there " => "heyyy there "
+"hellllo " => "hellllo "
+"hmmm ok " => "hmmm ok "
+"pls send the msg " => "pls send the msg "
+"thx ppl " => "thx ppl "
+"check the gps and css " => "check the gps and css "
+"run npm and sql " => "run npm and sql "
+"btw tbh idk " => "btw tbh idk "
