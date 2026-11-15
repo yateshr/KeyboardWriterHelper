@@ -55,6 +55,12 @@ were can=where can
 know were=know where
 
 # there / their / they're
+their going to=they're going to
+their going home=they're going home
+their going back=they're going back
+their going out=they're going out
+your going home=you're going home
+your going back=you're going back
 their is=there is
 their are=there are
 their was=there was

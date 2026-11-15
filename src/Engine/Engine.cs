@@ -840,8 +840,12 @@ namespace KeyboardWriterHelper
 
         // The replacement for the word just finished, or null to leave it. Sets
         // `lead` when the replacement also covers the words before.
+        // How the word being decided ended: a space, or punctuation then a space.
+        string currentTerminator = "";
+
         string Decide(string w, string terminator)
         {
+            currentTerminator = terminator ?? "";
             string phraseLead;
             string phrase = PhraseFix(w, out phraseLead);
             if (phrase != null) return AsPhrase(phraseLead, w, phrase);
@@ -927,6 +931,10 @@ namespace KeyboardWriterHelper
             if (string.IsNullOrEmpty(prev) || string.IsNullOrEmpty(curr)) return null;
             string prevLower = prev.ToLowerInvariant();
             string currLower = curr.ToLowerInvariant();
+
+            // its/it's, your/you're, their/they're and lets/let's, only where the word typed proves it.
+            string contractionFix = ContractionRules.Correct(sentenceContext.ToArray(), curr, currentTerminator, out phraseLead);
+            if (contractionFix != null) return contractionFix;
 
             // Explicit verb forms, bounded modifiers, and inverted questions.
             string auxiliaryFix = AuxiliaryVerbRule(curr, out phraseLead);
@@ -1267,6 +1275,10 @@ namespace KeyboardWriterHelper
         string AsPhrase(string phraseLead, string w, string phrase)
         {
             if (char.IsUpper(phraseLead[0]) && char.IsLower(phrase[0])) phrase = Capital(phrase);
+            // Typed in capitals (ITS NOT OK), so it stays in capitals (IT'S NOT OK).
+            string typedPhrase = phraseLead + w;
+            if (typedPhrase.Length >= 3 && typedPhrase == typedPhrase.ToUpperInvariant() && typedPhrase != typedPhrase.ToLowerInvariant())
+                phrase = phrase.ToUpperInvariant();
             // A phrase listed as its own fix ("and fro") is only there to keep the
             // single-word fixes away from it.
             if (phrase == phraseLead + w) return null;
