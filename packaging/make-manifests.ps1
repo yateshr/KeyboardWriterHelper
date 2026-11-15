@@ -18,7 +18,9 @@ $out = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "out"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "$out\winget", "$out\scoop" | Out-Null
 
-$sums = (Invoke-WebRequest "$base/SHA256SUMS.txt" -UseBasicParsing).Content
+$response = Invoke-WebRequest "$base/SHA256SUMS.txt" -UseBasicParsing
+# GitHub serves release files as raw bytes
+$sums = if ($response.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($response.Content) } else { [string]$response.Content }
 function Hash([string]$file) {
     $m = [regex]::Match($sums, "(?m)^([0-9A-Fa-f]{64})\s+\*?" + [regex]::Escape($file) + "\s*$")
     if (-not $m.Success) { throw "No checksum for $file in the release." }
