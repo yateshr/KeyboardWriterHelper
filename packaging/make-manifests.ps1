@@ -40,7 +40,7 @@ PackageVersion: $version
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.6.0
-"@ | Set-Content "$out\winget\$id.yaml" -Encoding UTF8
+"@ | Out-String | ForEach-Object { [IO.File]::WriteAllText("$out\winget\$id.yaml", $_, (New-Object Text.UTF8Encoding($false))) }
 
 @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
@@ -60,7 +60,7 @@ Installers:
   InstallerSha256: $setupHash
 ManifestType: installer
 ManifestVersion: 1.6.0
-"@ | Set-Content "$out\winget\$id.installer.yaml" -Encoding UTF8
+"@ | Out-String | ForEach-Object { [IO.File]::WriteAllText("$out\winget\$id.installer.yaml", $_, (New-Object Text.UTF8Encoding($false))) }
 
 @"
 # yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
@@ -85,7 +85,7 @@ Tags:
 ReleaseNotesUrl: https://github.com/$repo/releases/tag/$Tag
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
-"@ | Set-Content "$out\winget\$id.locale.en-US.yaml" -Encoding UTF8
+"@ | Out-String | ForEach-Object { [IO.File]::WriteAllText("$out\winget\$id.locale.en-US.yaml", $_, (New-Object Text.UTF8Encoding($false))) }
 
 # ---- Scoop (portable) ----
 @"
@@ -108,7 +108,7 @@ ManifestVersion: 1.6.0
         "url": "https://github.com/$repo/releases/download/v`$version/KeyboardWriterHelper-net40.exe#/KeyboardWriterHelper.exe"
     }
 }
-"@ | Set-Content "$out\scoop\keyboard-writer-helper.json" -Encoding UTF8
+"@ | Out-String | ForEach-Object { [IO.File]::WriteAllText("$out\scoop\keyboard-writer-helper.json", $_, (New-Object Text.UTF8Encoding($false))) }
 
 Write-Host "Manifests for $Tag written to $out"
 Get-ChildItem $out -Recurse -File | ForEach-Object { Write-Host "  " $_.FullName.Substring($out.Length + 1) }
