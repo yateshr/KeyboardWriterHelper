@@ -89,7 +89,8 @@ namespace KeyboardWriterHelper
         public volatile bool FixOnPunctuation = true, CapitalizeSentences = true, FixTwoCapitals = true,
                              FixPhrases = true, DoubleSpacePeriod, UseContext = true, AcceptVariants = true,
                              RememberTypos, LearnPersonalVocabulary, SmartDashes, SmartArrows, SmartEllipsis,
-                             SkipFullscreenGames = true, ShowCandidatePopup = true, SmartCompose = true, CheckForUpdates = true, FixVowelless = true;
+                             SkipFullscreenGames = true, ShowCandidatePopup = true, SmartCompose = true, CheckForUpdates = true, FixVowelless = true,
+                             AcceptRemoteInput = true, SkipRemoteWindows = true;
         public volatile Hotkey PauseHotkey = Hotkey.Parse("Ctrl+Alt+K"), NextHotkey = Hotkey.Parse("Ctrl+Alt+N");
         // The English spelling that supplies the suggestions ("" = the first one installed).
         public volatile string MainLanguage = "";
@@ -127,6 +128,8 @@ namespace KeyboardWriterHelper
                     else if (key == "smartCompose") SmartCompose = value;
                     else if (key == "checkForUpdates") CheckForUpdates = value;
                     else if (key == "fixVowelless") FixVowelless = value;
+                    else if (key == "acceptRemoteInput") AcceptRemoteInput = value;
+                    else if (key == "skipRemoteWindows") SkipRemoteWindows = value;
                     else if (key == "mainLanguage") MainLanguage = text;
                     else if (key == "keyboardLayout") KeyboardLayout = text;
                     else if (key == "popupCorner") PopupCorner = text;
@@ -204,6 +207,8 @@ namespace KeyboardWriterHelper
                     "smartCompose=" + Text(SmartCompose) +
                     "checkForUpdates=" + Text(CheckForUpdates) +
                     "fixVowelless=" + Text(FixVowelless) +
+                    "acceptRemoteInput=" + Text(AcceptRemoteInput) +
+                    "skipRemoteWindows=" + Text(SkipRemoteWindows) +
                     "mainLanguage=" + MainLanguage + "\r\n" +
                     "keyboardLayout=" + KeyboardLayout + "\r\n" +
                     "popupCorner=" + PopupCorner + "\r\n" +

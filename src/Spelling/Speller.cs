@@ -113,6 +113,8 @@ namespace KeyboardWriterHelper
     sealed class Counters
     {
         public int Keys, Words, Corrections, Undone, TooSlow, Errors, SlowestKeyMs, HookReinstalls;
+        // Keys another program typed (a remote-control tool, a text expander): not counted as typing.
+        public int IgnoredFromPrograms;
         public string LastError;
         // Keys the app ignored, by program and reason ("WINWORD.EXE: full-screen
         // window"). Names of programs and numbers only, never typed text.

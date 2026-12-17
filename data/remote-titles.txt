@@ -1,0 +1,14 @@
+# Parts of a window title that show a remote-control screen inside a browser or another program,
+# where the program name tells nothing ("Chrome Remote Desktop" is a Chrome tab). One per line,
+# compared without regard to capitals. Keep these specific: any page whose title has the
+# text is left alone while it is in front.
+
+chrome remote desktop
+remotedesktop.google.com
+anydesk
+teamviewer
+splashtop
+rustdesk
+parsec
+novnc
+apache guacamole

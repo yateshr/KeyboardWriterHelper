@@ -120,6 +120,17 @@ namespace KeyboardWriterHelper
             finally { CloseHandle(process); }
         }
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
+
+        // The title of a window, or "".
+        public static string TitleOf(IntPtr window)
+        {
+            if (window == IntPtr.Zero) return "";
+            StringBuilder title = new StringBuilder(256);
+            return GetWindowText(window, title, title.Capacity) > 0 ? title.ToString() : "";
+        }
+
         // The id of the process that owns a window, or 0.
         public static uint ProcessIdOf(IntPtr window)
         {

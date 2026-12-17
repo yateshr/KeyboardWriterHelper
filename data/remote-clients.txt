@@ -1,0 +1,14 @@
+# Programs you use to control ANOTHER PC. While one of these is in front, this PC leaves the
+# typing alone: the other PC has its own copy of the app and corrects the words where they
+# are really typed. Doing it on both would correct everything twice. One program per line
+# (the name shown in Task Manager > Details). Turn this off in Settings > Corrections.
+
+mstsc.exe msrdc.exe msrdcw.exe windowsapp.exe wfica32.exe cdviewer.exe selfservice.exe
+vmware-view.exe vmware-remotemks.exe vmconnect.exe
+anydesk.exe teamviewer.exe rustdesk.exe
+parsecd.exe parsec.exe moonlight.exe
+mremoteng.exe rdcman.exe royalts.exe remotedesktopmanager.exe
+vncviewer.exe tvnviewer.exe vncviewerloader.exe
+screenconnect.windowsclient.exe connectwisecontrol.client.exe
+splashtop.exe srservice.exe nxplayer.exe nxclient.exe
+chromoting.exe remotepc.exe jumpdesktop.exe

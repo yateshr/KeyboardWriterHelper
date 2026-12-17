@@ -378,7 +378,7 @@ namespace KeyboardWriterHelper
             TextWriter o = Out();
             Application.EnableVisualStyles();
             SelfTestForm form;
-            try { form = new SelfTestForm(args[1], args.Length > 3 && args[3] == "skip-me"); }
+            try { form = new SelfTestForm(args[1], args.Length > 3 ? args[3] : ""); }
             catch (Exception ex) { o.WriteLine("FAILED to start: " + ex.Message); return 2; }
             Application.Run(form);
 

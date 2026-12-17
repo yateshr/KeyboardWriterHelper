@@ -454,6 +454,12 @@ namespace KeyboardWriterHelper
             page.Controls.Add(Group(
                 Toggle("Skip full-screen games", "Does nothing in full-screen games and exclusive-mode programs, so it never gets in the way.",
                     o.SkipFullscreenGames, delegate(bool v) { o.SkipFullscreenGames = v; o.Save(); })));
+            page.Controls.Add(Heading("Controlling another PC", false));
+            page.Controls.Add(Group(
+                Toggle("Stay out of remote-control windows", "When you control another PC (Remote Desktop, AnyDesk, TeamViewer...) this PC leaves the typing to the other one, so words are not corrected twice.",
+                    o.SkipRemoteWindows, delegate(bool v) { o.SkipRemoteWindows = v; o.Save(); }),
+                Toggle("Correct typing that arrives from another PC", "On the PC being controlled: keys sent by a remote-control program count as typing. Turn it off if another program types for you and you do not want that corrected.",
+                    o.AcceptRemoteInput, delegate(bool v) { o.AcceptRemoteInput = v; o.Save(); })));
             page.Controls.Add(Note("Backspace right after a fix undoes it. A full stop never triggers a fix by itself (example.com is not a sentence); the next Space does."));
             return page;
         }

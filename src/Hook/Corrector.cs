@@ -379,11 +379,19 @@ namespace KeyboardWriterHelper
             Native.Send(inputs);
         }
 
-        // False for keystrokes injected by a program (ours included).
+        // A remote-control program running here (see RemoteControl), or null. Set from the tray app.
+        volatile string remoteHost;
+        public void SetRemoteHost(string name) { remoteHost = name; }
+        public string RemoteHost { get { return remoteHost; } }
+
+        // False for keystrokes injected by a program (ours included) - except typing that comes
+        // from another PC through a remote-control program, which is the user typing.
         bool IsUserKey(Native.KBDLLHOOKSTRUCT key)
         {
-            return (key.flags & Native.LLKHF_INJECTED) == 0 ||
-                   (testMarker != IntPtr.Zero && key.dwExtraInfo == testMarker);
+            if ((key.flags & Native.LLKHF_INJECTED) == 0) return true;
+            if (testMarker != IntPtr.Zero && key.dwExtraInfo == testMarker) return true;
+            if (key.dwExtraInfo == Magic) return false;
+            return settings.AcceptRemoteInput && (remoteHost != null || RemoteControl.InRemoteSession);
         }
 
         bool HandleKey(Native.KBDLLHOOKSTRUCT key)
@@ -392,7 +400,11 @@ namespace KeyboardWriterHelper
             if (!IsUserKey(key))
             {
                 // Text typed by another program (or us) is not the user's spelling.
-                if (key.dwExtraInfo != Magic) engine.Break(false);
+                if (key.dwExtraInfo != Magic)
+                {
+                    counters.IgnoredFromPrograms++;
+                    engine.Break(false);
+                }
                 return false;
             }
             counters.Keys++;
@@ -470,6 +482,7 @@ namespace KeyboardWriterHelper
 
             string skipReason = repeat ? null :
                 excludedApps.Contains(lastApp) ? "in the excluded programs list" :
+                IsRemoteWindow(foreground) ? "remote-control window (the other PC corrects what is typed there)" :
                 IsBlocked(foreground) ? "Windows would not let the app type there (run as administrator?)" :
                 IsFullScreen(foreground) ? "full-screen window treated as a game" :
                 IsPasswordBox(foregroundThread) ? "password box" : "";
@@ -555,6 +568,27 @@ namespace KeyboardWriterHelper
 
         // Fullscreen games: checked when the window in front changes and then at
         // most once a second, not on every key.
+        // The window in front shows another PC: Remote Desktop, AnyDesk, TeamViewer, a browser tab with
+        // Chrome Remote Desktop... That PC has its own copy of the app, so this one stays out.
+        // The title is looked at again every half second: a browser's changes with the tab.
+        int remoteTitleAt;
+        IntPtr remoteTitleWindow;
+        bool remoteTitle;
+
+        bool IsRemoteWindow(IntPtr foreground)
+        {
+            if (!settings.SkipRemoteWindows) return false;
+            if (RemoteControl.IsClientProgram(lastApp)) return true;
+            int now = Environment.TickCount;
+            if (foreground != remoteTitleWindow || now - remoteTitleAt > 500)
+            {
+                remoteTitleWindow = foreground;
+                remoteTitleAt = now;
+                remoteTitle = RemoteControl.IsRemoteTitle(Native.TitleOf(foreground));
+            }
+            return remoteTitle;
+        }
+
         bool IsFullScreen(IntPtr foreground)
         {
             if (!settings.SkipFullscreenGames) return false;
