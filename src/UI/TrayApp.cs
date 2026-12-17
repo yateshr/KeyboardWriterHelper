@@ -152,6 +152,7 @@ namespace KeyboardWriterHelper
             ShowState();
             tray.Visible = true;
 
+            CaretLocator.Warm();
             housekeeping.Interval = 1000;
             housekeeping.Tick += delegate { Housekeeping(); };
             housekeeping.Start();
@@ -713,7 +714,12 @@ namespace KeyboardWriterHelper
             // Our own windows (menu, settings) do not count as "the program in front".
             string app = Native.ProcessNameOf(Native.GetForegroundWindow());
             if (app.Length > 0 && !string.Equals(app, ownExe, StringComparison.OrdinalIgnoreCase) && app != currentApp)
+            {
                 currentApp = app;
+                // A browser switches its accessibility on when first asked; ask now, so the suggestion
+                // bar can find the text cursor by the time it is needed.
+                CaretLocator.Warm();
+            }
             ShowState();
         }
 

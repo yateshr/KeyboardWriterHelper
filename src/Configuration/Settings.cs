@@ -95,8 +95,12 @@ namespace KeyboardWriterHelper
         // The English spelling that supplies the suggestions ("" = the first one installed).
         public volatile string MainLanguage = "";
         public volatile string KeyboardLayout = "Auto";
-        // Where the suggestion bar appears: BottomLeft, BottomRight, TopLeft or TopRight.
-        public volatile string PopupCorner = "BottomLeft";
+        // Where the suggestion bar appears: NearCaret (by the text cursor), or BottomLeft,
+        // BottomRight, TopLeft or TopRight. Where the cursor cannot be found it goes to BottomLeft.
+        public volatile string PopupCorner = "NearCaret";
+        // Which version of this file the settings were saved by (see the migration in the constructor).
+        int savedVersion;
+        const int SettingsVersion = 3;
 
         // path = null keeps the defaults and saves nothing (the self-test).
         public Settings(string path)
@@ -133,12 +137,15 @@ namespace KeyboardWriterHelper
                     else if (key == "mainLanguage") MainLanguage = text;
                     else if (key == "keyboardLayout") KeyboardLayout = text;
                     else if (key == "popupCorner") PopupCorner = text;
+                    else if (key == "settingsVersion") int.TryParse(text, out savedVersion);
                     else if (key == "pauseHotkey") PauseHotkey = Hotkey.Parse(text) ?? PauseHotkey;
                     else if (key == "nextHotkey") NextHotkey = Hotkey.Parse(text) ?? NextHotkey;
                 }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            // Before version 3 the bar was always in the bottom left corner: it now follows the text cursor.
+            if (savedVersion < SettingsVersion && PopupCorner == "BottomLeft") PopupCorner = "NearCaret";
         }
 
         // Writes a whole file so that a crash or a full disk never leaves it half
@@ -212,6 +219,7 @@ namespace KeyboardWriterHelper
                     "mainLanguage=" + MainLanguage + "\r\n" +
                     "keyboardLayout=" + KeyboardLayout + "\r\n" +
                     "popupCorner=" + PopupCorner + "\r\n" +
+                    "settingsVersion=" + SettingsVersion + "\r\n" +
                     "pauseHotkey=" + PauseHotkey + "\r\n" +
                     "nextHotkey=" + NextHotkey + "\r\n");
             }

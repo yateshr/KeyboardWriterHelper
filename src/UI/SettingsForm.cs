@@ -371,12 +371,12 @@ namespace KeyboardWriterHelper
             return page;
         }
 
-        static readonly string[] CornerNames = { "BottomLeft", "BottomRight", "TopLeft", "TopRight" };
+        static readonly string[] CornerNames = { "NearCaret", "BottomLeft", "BottomRight", "TopLeft", "TopRight" };
 
         Dropdown CornerDropdown()
         {
             Dropdown box = new Dropdown();
-            box.Items.AddRange(new string[] { "Bottom left", "Bottom right", "Top left", "Top right" });
+            box.Items.AddRange(new string[] { "By the text cursor", "Bottom left", "Bottom right", "Top left", "Top right" });
             int at = Array.IndexOf(CornerNames, app.Settings.PopupCorner);
             box.Choose(at >= 0 ? at : 0);
             box.SelectedIndexChanged += delegate
@@ -447,7 +447,7 @@ namespace KeyboardWriterHelper
             page.Controls.Add(Group(
                 Toggle("Show suggestions in the bottom-left corner", "A small bar lists the other possible words after a fix, and Smart Compose's guess.",
                     o.ShowCandidatePopup, delegate(bool v) { o.ShowCandidatePopup = v; o.Save(); }),
-                new ValueRow("Where the bar appears", "A corner of the screen you are typing on.", CornerDropdown(), 190),
+                new ValueRow("Where the bar appears", "By the text cursor, just above what you are typing, or in a corner of the screen. Where a program does not say where its cursor is, it goes to the bottom left.", CornerDropdown(), 210),
                 Toggle("Smart Compose", "Guesses the next word from the words before it. Tab accepts it while it is shown.",
                     o.SmartCompose, delegate(bool v) { o.SmartCompose = v; o.Save(); })));
             page.Controls.Add(Heading("Where it works", false));
@@ -722,7 +722,7 @@ namespace KeyboardWriterHelper
 
         void ExportData()
         {
-            using (SaveFileDialog dialog = new SaveFileDialog())
+            using (System.Windows.Forms.SaveFileDialog dialog = new System.Windows.Forms.SaveFileDialog())
             {
                 dialog.Title = "Save my words, fixes and programs";
                 dialog.Filter = "Text file (*.txt)|*.txt";
@@ -750,7 +750,7 @@ namespace KeyboardWriterHelper
 
         void ImportData()
         {
-            using (OpenFileDialog dialog = new OpenFileDialog())
+            using (System.Windows.Forms.OpenFileDialog dialog = new System.Windows.Forms.OpenFileDialog())
             {
                 dialog.Title = "Load words, fixes and programs";
                 dialog.Filter = "Text file (*.txt)|*.txt|All files (*.*)|*.*";

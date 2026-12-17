@@ -4,6 +4,22 @@ Newest first. Versions 1.1 to 1.10, then 2.1, 2.2... (see `version.txt`).
 
 ## 2.3
 
+Where the suggestion bar shows, and typing over a remote connection:
+
+- **The suggestion bar now appears by the text cursor**, just above the line you are typing, instead of in a
+  screen corner. It finds the cursor in Notepad, Word and most classic programs directly, and in browsers and
+  modern programs through Windows accessibility. Where a program does not say where its cursor is, it uses the
+  bottom left. Pick a fixed corner instead in Settings > Corrections. Everyone who still had the old default
+  (bottom left) is moved to "by the text cursor" once.
+- **Controlling another PC (Remote Desktop, AnyDesk, TeamViewer, Chrome Remote Desktop...)** no longer confuses
+  the app when both PCs have it:
+  - the PC in front of you stays out of the remote window, so words are not corrected twice;
+  - the PC being controlled now counts keys that a remote-control program types as typing. Before, it ignored
+    them, because it ignores everything that another program types, so nothing was corrected on that PC.
+  Both are switches in Settings > Corrections, and Diagnostics says plainly when keys are arriving from another
+  program. The built-in lists are `data\remote-clients.txt`, `remote-hosts.txt` and `remote-titles.txt`.
+- The end-to-end test also types the way a remote-control program does, with the setting on and off.
+
 Accuracy for the words you type wrong:
 
 - **its / it's, your / you're, their / they're, lets / let's.** Fixed where the words prove it:

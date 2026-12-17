@@ -51,7 +51,9 @@ set ICON=
 if exist assets\icon.ico set ICON=/win32icon:assets\icon.ico
 set OUT=%KWH_OUT%
 if not defined OUT set OUT=KeyboardWriterHelper.exe
-"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /win32manifest:app.manifest %ICON% /out:"%OUT%" %RES% /recurse:src\*.cs "%GEN%"
+rem UI Automation (finds the text cursor in browsers and modern programs) lives in the WPF folder.
+set WPF=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /win32manifest:app.manifest %ICON% /r:"%WPF%\UIAutomationClient.dll" /r:"%WPF%\UIAutomationTypes.dll" /r:"%WPF%\WindowsBase.dll" /out:"%OUT%" %RES% /recurse:src\*.cs "%GEN%"
 if errorlevel 1 goto failed
 echo Built %OUT%  -  version %SHOWN%
 exit /b 0
