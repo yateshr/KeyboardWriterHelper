@@ -10,6 +10,7 @@
     <Compile Include="../../src/Configuration/Personalization.cs" Link="Personalization.cs" />
     <Compile Include="../../src/Engine/Engine.cs" Link="Engine.cs" />
     <Compile Include="../../src/Engine/SubjectAgreement.cs" Link="SubjectAgreement.cs" />
+    <Compile Include="../../src/Engine/ContractionRules.cs" Link="ContractionRules.cs" />
     <Compile Include="../../src/Core/Data.cs" Link="Data.cs" />
     <Compile Include="../../src/Spelling/Ranker.cs" Link="Ranker.cs" />
     <Compile Include="../Personalization/Shims.cs" Link="Shims.cs" />

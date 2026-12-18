@@ -15,7 +15,7 @@ keep those two file names.
 ## Checklist
 
 1. `build.cmd bump` (unless the version is already new), then write the `## <version>` entry in `CHANGELOG.md`.
-2. `build.cmd`, then `test.cmd`. Also run `installer\build-installer.cmd` and `installer\test-installer.cmd`.
+2. `build.cmd`, then `test.cmd`, and the portable tests CI also runs: `dotnet run --project tests/Grammar/Grammar.csproj` (and `Personalization`, `Prediction`). Also run `installer\build-installer.cmd` and `installer\test-installer.cmd`.
 3. Try it by hand: the portable exe, then the installer on a PC that does not have the source. Type in Word
    or Notepad. Open every Settings page. Check Settings > Diagnostics.
 4. Commit, push the branch, open a pull request, wait for CI, merge.
