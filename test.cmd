@@ -67,7 +67,9 @@ if not "!ERR!"=="2" (
     set ERR=!ERRORLEVEL!
     type %LOG%
     del %LOG% >nul 2>&1
-    if not "!ERR!"=="0" (
+    if "!ERR!"=="2" (
+        echo [SKIPPED] no keyboard focus here
+    ) else if not "!ERR!"=="0" (
         echo [FAIL] remote typing was not corrected ^(exit code !ERR!^)
         set FAILED=1
     )
@@ -75,7 +77,9 @@ if not "!ERR!"=="2" (
     set ERR=!ERRORLEVEL!
     type %LOG%
     del %LOG% >nul 2>&1
-    if not "!ERR!"=="0" (
+    if "!ERR!"=="2" (
+        echo [SKIPPED] no keyboard focus here
+    ) else if not "!ERR!"=="0" (
         echo [FAIL] remote typing was corrected although that setting is off ^(exit code !ERR!^)
         set FAILED=1
     )
