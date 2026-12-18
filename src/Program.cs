@@ -64,6 +64,53 @@ namespace KeyboardWriterHelper
                 }
                 catch (Exception ex) { o.WriteLine("could not open the window here: " + ex.Message); return 2; }
             }
+            if (args.Length >= 3 && args[0] == "--popup-test")
+            {
+                // --popup-test seconds picture.png [corner]: waits, shows the suggestion bar for the program in
+                // front (by its text cursor unless a corner is named), and saves a picture of that part of the screen.
+                Application.EnableVisualStyles();
+                Thread.Sleep(int.Parse(args[1]) * 1000);
+                IntPtr window = Native.GetForegroundWindow();
+                using (CandidatePopup popup = new CandidatePopup())
+                {
+                    if (args.Length > 3) popup.Corner = args[3];
+                    CaretLocator.Warm();
+                    Thread.Sleep(600);
+                    popup.ShowCandidates("they're", new string[] { "they're", "their", "there" }, window);
+                    for (int i = 0; i < 12; i++) { Application.DoEvents(); Thread.Sleep(50); }
+                    Rectangle area = Rectangle.Intersect(Rectangle.Inflate(popup.Bounds, 520, 260), Screen.FromRectangle(popup.Bounds).Bounds);
+                    using (Bitmap picture = new Bitmap(area.Width, area.Height))
+                    {
+                        using (Graphics g = Graphics.FromImage(picture)) g.CopyFromScreen(area.Location, Point.Empty, area.Size);
+                        picture.Save(args[2], System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    Out().WriteLine("bar at " + popup.Bounds + " for " + Native.ProcessNameOf(window));
+                }
+                return 0;
+            }
+            if (args.Length >= 1 && args[0] == "--caret-probe")
+            {
+                // Waits a few seconds (click into the program to try), then says where its text cursor is.
+                int seconds = args.Length > 1 ? int.Parse(args[1]) : 4;
+                TextWriter o = Out();
+                Thread.Sleep(seconds * 1000);
+                IntPtr window = Native.GetForegroundWindow();
+                string how;
+                o.WriteLine("program: " + Native.ProcessNameOf(window) + "   title: " + Native.TitleOf(window));
+                CaretLocator.Warm();
+                Thread.Sleep(600);
+                Rectangle? caret = null;
+                // A browser needs a first question to switch its accessibility on, so ask a few times.
+                for (int attempt = 1; attempt <= 4 && !caret.HasValue; attempt++)
+                {
+                    System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                    caret = CaretLocator.Find(window, out how);
+                    o.WriteLine("try " + attempt + ": " + (caret.HasValue ? "cursor " + caret.Value + " found by " + how : "not found") +
+                                "   (" + watch.ElapsedMilliseconds + " ms)");
+                    if (!caret.HasValue) Thread.Sleep(2700);
+                }
+                return caret.HasValue ? 0 : 1;
+            }
             if (args.Length >= 5 && args[0] == "--wizard-art") return WizardArt.Run(args);
             if (args.Length >= 1 && args[0] == "--update-check")
             {
@@ -378,7 +425,7 @@ namespace KeyboardWriterHelper
             TextWriter o = Out();
             Application.EnableVisualStyles();
             SelfTestForm form;
-            try { form = new SelfTestForm(args[1], args.Length > 3 && args[3] == "skip-me"); }
+            try { form = new SelfTestForm(args[1], args.Length > 3 ? args[3] : ""); }
             catch (Exception ex) { o.WriteLine("FAILED to start: " + ex.Message); return 2; }
             Application.Run(form);
 

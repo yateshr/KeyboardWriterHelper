@@ -61,6 +61,30 @@ if "!ERR!"=="2" (
     set FAILED=1
 )
 
+echo --- typing that arrives from another PC (a remote-control program) ---
+if not "!ERR!"=="2" (
+    %EXE% --selftest "teh quick brwon fox, insted of currect. " "the quick brown fox, instead of correct. " remote > %LOG% 2>&1
+    set ERR=!ERRORLEVEL!
+    type %LOG%
+    del %LOG% >nul 2>&1
+    if "!ERR!"=="2" (
+        echo [SKIPPED] no keyboard focus here
+    ) else if not "!ERR!"=="0" (
+        echo [FAIL] remote typing was not corrected ^(exit code !ERR!^)
+        set FAILED=1
+    )
+    %EXE% --selftest "teh quick brwon fox, insted of currect. " "teh quick brwon fox, insted of currect. " remote-off > %LOG% 2>&1
+    set ERR=!ERRORLEVEL!
+    type %LOG%
+    del %LOG% >nul 2>&1
+    if "!ERR!"=="2" (
+        echo [SKIPPED] no keyboard focus here
+    ) else if not "!ERR!"=="0" (
+        echo [FAIL] remote typing was corrected although that setting is off ^(exit code !ERR!^)
+        set FAILED=1
+    )
+)
+
 :summary
 if "!FAILED!"=="0" (
     echo.

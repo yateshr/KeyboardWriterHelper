@@ -152,6 +152,7 @@ namespace KeyboardWriterHelper
             ShowState();
             tray.Visible = true;
 
+            CaretLocator.Warm();
             housekeeping.Interval = 1000;
             housekeeping.Tick += delegate { Housekeeping(); };
             housekeeping.Start();
@@ -608,6 +609,9 @@ namespace KeyboardWriterHelper
             if (counters.Keys == 0 && DateTime.Now - startedAt > TimeSpan.FromSeconds(45))
                 return "No key has reached the app yet. Type something in any program. If this stays at 0, something is blocking the keyboard: " +
                        "a program running as administrator, remote-desktop or security software. Copy the report and send it with your question.";
+            if (counters.Keys == 0 && counters.IgnoredFromPrograms > 0)
+                return "Keys are arriving, but another program is typing them (a remote-control tool such as AnyDesk, TeamViewer or Remote Desktop?). " +
+                       "In Corrections, turn on \"Correct typing that arrives from another PC\".";
             if (counters.Keys > 0 && counters.Words == 0)
                 return "Keys are arriving but no word has been checked yet. Finish a word with Space.";
             if (counters.Errors > 0) return "Some errors were caught. Open the error log for details; the app kept running.";
@@ -629,6 +633,10 @@ namespace KeyboardWriterHelper
             catch (Exception) { }
             return "Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " (64-bit)" : "") + "\r\n" +
                    "Runs as administrator: " + (admin ? "yes" : "no") + ". A program running as administrator does not send its keys to this app unless this app is too.\r\n" +
+                   "Remote control: " + (RemoteControl.InRemoteSession ? "this is a Remote Desktop session. " : "") +
+                       (corrector.RemoteHost != null ? "a remote-control program is running here (" + corrector.RemoteHost + "). " : "") +
+                       (!RemoteControl.InRemoteSession && corrector.RemoteHost == null ? "none seen. " : "") +
+                       "Keys typed by other programs and ignored: " + counters.IgnoredFromPrograms + ".\r\n" +
                    "Last program typed in: " + (corrector.LastApp.Length > 0 ? corrector.LastApp : "none yet") + "\r\n" +
                    "Dictionaries: " + spelling.Languages;
         }
@@ -659,8 +667,16 @@ namespace KeyboardWriterHelper
 
         public string ErrorLogPath { get { return ErrorLog.Path; } }
 
+        // Which remote-control program runs here, looked at every few seconds.
+        DateTime nextRemoteCheck = DateTime.MinValue;
+
         void Housekeeping()
         {
+            if (DateTime.UtcNow >= nextRemoteCheck)
+            {
+                nextRemoteCheck = DateTime.UtcNow.AddSeconds(5);
+                corrector.SetRemoteHost(RemoteControl.RunningHost());
+            }
             if (welcomeAt != DateTime.MinValue && DateTime.UtcNow >= welcomeAt)
             {
                 welcomeAt = DateTime.MinValue;
@@ -698,7 +714,12 @@ namespace KeyboardWriterHelper
             // Our own windows (menu, settings) do not count as "the program in front".
             string app = Native.ProcessNameOf(Native.GetForegroundWindow());
             if (app.Length > 0 && !string.Equals(app, ownExe, StringComparison.OrdinalIgnoreCase) && app != currentApp)
+            {
                 currentApp = app;
+                // A browser switches its accessibility on when first asked; ask now, so the suggestion
+                // bar can find the text cursor by the time it is needed.
+                CaretLocator.Warm();
+            }
             ShowState();
         }
 

@@ -371,12 +371,12 @@ namespace KeyboardWriterHelper
             return page;
         }
 
-        static readonly string[] CornerNames = { "BottomLeft", "BottomRight", "TopLeft", "TopRight" };
+        static readonly string[] CornerNames = { "NearCaret", "BottomLeft", "BottomRight", "TopLeft", "TopRight" };
 
         Dropdown CornerDropdown()
         {
             Dropdown box = new Dropdown();
-            box.Items.AddRange(new string[] { "Bottom left", "Bottom right", "Top left", "Top right" });
+            box.Items.AddRange(new string[] { "By the text cursor", "Bottom left", "Bottom right", "Top left", "Top right" });
             int at = Array.IndexOf(CornerNames, app.Settings.PopupCorner);
             box.Choose(at >= 0 ? at : 0);
             box.SelectedIndexChanged += delegate
@@ -431,6 +431,8 @@ namespace KeyboardWriterHelper
                     o.CapitalizeSentences, delegate(bool v) { o.CapitalizeSentences = v; o.Save(); }),
                 Toggle("Fix two capitals at the start of a word", "THe becomes The.",
                     o.FixTwoCapitals, delegate(bool v) { o.FixTwoCapitals = v; o.Save(); }),
+                Toggle("Fix words typed without vowels", "wht becomes what and hgh becomes high. Turn it off if you type abbreviations of your own; common ones such as pls, msg and ppl are always left alone.",
+                    o.FixVowelless, delegate(bool v) { o.FixVowelless = v; o.Save(); }),
                 Toggle("Fix grammar and phrase mistakes", "The files is becomes the files are. Their is becomes there is.",
                     o.FixPhrases, delegate(bool v) { o.FixPhrases = v; o.Save(); }),
                 Toggle("Let the word before help choose the fix", "Used when several words are possible.",
@@ -445,13 +447,19 @@ namespace KeyboardWriterHelper
             page.Controls.Add(Group(
                 Toggle("Show suggestions in the bottom-left corner", "A small bar lists the other possible words after a fix, and Smart Compose's guess.",
                     o.ShowCandidatePopup, delegate(bool v) { o.ShowCandidatePopup = v; o.Save(); }),
-                new ValueRow("Where the bar appears", "A corner of the screen you are typing on.", CornerDropdown(), 190),
+                new ValueRow("Where the bar appears", "By the text cursor, just above what you are typing, or in a corner of the screen. Where a program does not say where its cursor is, it goes to the bottom left.", CornerDropdown(), 210),
                 Toggle("Smart Compose", "Guesses the next word from the words before it. Tab accepts it while it is shown.",
                     o.SmartCompose, delegate(bool v) { o.SmartCompose = v; o.Save(); })));
             page.Controls.Add(Heading("Where it works", false));
             page.Controls.Add(Group(
                 Toggle("Skip full-screen games", "Does nothing in full-screen games and exclusive-mode programs, so it never gets in the way.",
                     o.SkipFullscreenGames, delegate(bool v) { o.SkipFullscreenGames = v; o.Save(); })));
+            page.Controls.Add(Heading("Controlling another PC", false));
+            page.Controls.Add(Group(
+                Toggle("Stay out of remote-control windows", "When you control another PC (Remote Desktop, AnyDesk, TeamViewer...) this PC leaves the typing to the other one, so words are not corrected twice.",
+                    o.SkipRemoteWindows, delegate(bool v) { o.SkipRemoteWindows = v; o.Save(); }),
+                Toggle("Correct typing that arrives from another PC", "On the PC being controlled: keys sent by a remote-control program count as typing. Turn it off if another program types for you and you do not want that corrected.",
+                    o.AcceptRemoteInput, delegate(bool v) { o.AcceptRemoteInput = v; o.Save(); })));
             page.Controls.Add(Note("Backspace right after a fix undoes it. A full stop never triggers a fix by itself (example.com is not a sentence); the next Space does."));
             return page;
         }
@@ -714,7 +722,7 @@ namespace KeyboardWriterHelper
 
         void ExportData()
         {
-            using (SaveFileDialog dialog = new SaveFileDialog())
+            using (System.Windows.Forms.SaveFileDialog dialog = new System.Windows.Forms.SaveFileDialog())
             {
                 dialog.Title = "Save my words, fixes and programs";
                 dialog.Filter = "Text file (*.txt)|*.txt";
@@ -742,7 +750,7 @@ namespace KeyboardWriterHelper
 
         void ImportData()
         {
-            using (OpenFileDialog dialog = new OpenFileDialog())
+            using (System.Windows.Forms.OpenFileDialog dialog = new System.Windows.Forms.OpenFileDialog())
             {
                 dialog.Title = "Load words, fixes and programs";
                 dialog.Filter = "Text file (*.txt)|*.txt|All files (*.*)|*.*";

@@ -590,3 +590,6 @@ sucessfuly=successfully
 resrat=restart
 resart=restart
 restrat=restart
+
+# "te" is a common slip for "the" (the h is missing). "th" is not here: it is also the ordinal (4th).
+te=the

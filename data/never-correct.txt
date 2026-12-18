@@ -37,3 +37,17 @@ regd recd engg pune iyer tarun
 
 # Chat slang.
 lolz lulz
+
+# Abbreviations with no vowel. A word with no vowel is checked for a missing one
+# ("wht" -> "what"), so the ones people really write are listed here.
+# Chat and texting
+ppl msgs btw lmk wtf rsvp ttyl gtg afk smh nvm ngl irl bff
+fml hmmm shh shhh psst grr brr mmm zzz tsk nth dnt wnt wld
+shld cld bcz thnk tnx pplz plss yrs mths wks sth smth sthg
+# Units, shortcuts and file types
+kbps mbps gbps kph mph rpm bpm dpi cmyk rgb hsl hsv lcd ssd
+hdd ctrl img dll dns tcp udp ftp ssl tls vpn cdn gps pdf
+ppt pptx xls xlsx csv tsv svg png jpg jpeg php cpp xml yml
+pcs pkgs
+# From the correct-word test lists (abbreviations and names people write)
+gst llm tsc txt www tbf wth tht wrt tbd pvt ctc std mgr

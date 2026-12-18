@@ -1,0 +1,11 @@
+# Programs that let someone type on THIS PC from another one. When one of them is running, keys
+# that arrive from another program (which is how these tools deliver your typing) count as
+# typing, so this PC's copy of the app corrects them. Without that, the app ignores them on
+# purpose, because text typed by another program is not the user's spelling.
+# The process name without ".exe". Turn this off in Settings > Corrections.
+
+teamviewer teamviewer_service tv_w32 tv_x64 anydesk rustdesk
+screenconnect.clientservice screenconnect.windowsclient connectwisecontrol.clientservice
+splashtopstreamer srservice srmanager parsecd sunshine sunshinesvc
+winvnc tvnserver uvnc_service vncserver vncserverui remoting_host chromoting
+lmiguardiansvc logmein remotepc nxnode nxserver rdpclip msra quickassist

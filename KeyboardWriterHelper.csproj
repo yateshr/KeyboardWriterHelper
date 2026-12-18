@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- UI Automation (finds the text cursor in browsers and modern programs) comes with the WPF libraries. -->
+    <UseWPF>true</UseWPF>
     <Nullable>disable</Nullable>
     <RootNamespace>KeyboardWriterHelper</RootNamespace>
     <AssemblyName>KeyboardWriterHelper</AssemblyName>

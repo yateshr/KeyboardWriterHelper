@@ -29,8 +29,8 @@ namespace KeyboardWriterHelper
         // more than this many times the normal size.
         const double MaxSizeFactor = 2.5;
 
-        // BottomLeft, BottomRight, TopLeft or TopRight; set from the settings before it is shown.
-        public string Corner = "BottomLeft";
+        // NearCaret, BottomLeft, BottomRight, TopLeft or TopRight; set from the settings before it is shown.
+        public string Corner = "NearCaret";
 
         double scale = 1.0;
         Font popupFont, strongFont;
@@ -131,7 +131,8 @@ namespace KeyboardWriterHelper
         {
             if (choices == null || choices.Length == 0) { Hide(); return; }
             RefreshTheme();
-            Screen screen = TargetScreen(foreground);
+            Rectangle? anchor = FindAnchor(foreground);
+            Screen screen = anchor.HasValue ? Screen.FromPoint(anchor.Value.Location) : TargetScreen(foreground);
             ApplyScale(ScaleFor(screen));
             isPredictionMode = false;
             currentFix = fix;
@@ -148,14 +149,15 @@ namespace KeyboardWriterHelper
             }
             width += S(40);
             int maxWidth = Math.Min(S(600), (int)(screen.WorkingArea.Width * 0.6));
-            Present(screen, Math.Max(S(240), Math.Min(width, maxWidth)));
+            Present(screen, Math.Max(S(240), Math.Min(width, maxWidth)), anchor);
         }
 
         public void ShowPrediction(string prediction, string prefix, IntPtr foreground)
         {
             if (string.IsNullOrEmpty(prediction)) { Dismiss(); return; }
             RefreshTheme();
-            Screen screen = TargetScreen(foreground);
+            Rectangle? anchor = FindAnchor(foreground);
+            Screen screen = anchor.HasValue ? Screen.FromPoint(anchor.Value.Location) : TargetScreen(foreground);
             ApplyScale(ScaleFor(screen));
             isPredictionMode = true;
             predictionWord = prediction;
@@ -168,22 +170,43 @@ namespace KeyboardWriterHelper
             using (Graphics g = CreateGraphics())
                 width = (int)(g.MeasureString("⇥ Tab", popupFont).Width + g.MeasureString(prediction, popupFont).Width + g.MeasureString("Esc", popupFont).Width) + S(64);
             int maxWidth = Math.Min(S(600), (int)(screen.WorkingArea.Width * 0.6));
-            Present(screen, Math.Min(Math.Max(S(180), width), maxWidth));
+            Present(screen, Math.Min(Math.Max(S(180), width), maxWidth), anchor);
         }
 
-        // Always the same corner of the screen being typed on (the settings say which), so it is in the
-        // same place every time and never covers the text. The size is set after
-        // the window is shown too: moving to a screen with other scaling can make
-        // Windows resize it.
-        void Present(Screen screen, int width)
+        // Where the text cursor is, if the settings ask for the bar to be by it and the program says.
+        Rectangle? FindAnchor(IntPtr foreground)
+        {
+            if (Corner != "NearCaret") return null;
+            string how;
+            return CaretLocator.Find(foreground, out how);
+        }
+
+        // By the text cursor (just above the line being typed, below it when there is no room above),
+        // or in a corner of the screen being typed on (the settings say which). The size is set after
+        // the window is shown too: moving to a screen with other scaling can make Windows resize it.
+        void Present(Screen screen, int width, Rectangle? anchor)
         {
             Rectangle area = screen.WorkingArea;
             Size size = new Size(width, Math.Max(S(36), popupFont.Height + S(16)));
             int margin = S(20);
-            bool right = Corner == "BottomRight" || Corner == "TopRight";
-            bool top = Corner == "TopLeft" || Corner == "TopRight";
-            int x = right ? area.Right - size.Width - margin : area.Left + margin;
-            int y = top ? area.Top + margin : area.Bottom - size.Height - margin;
+            int x, y;
+            if (anchor.HasValue)
+            {
+                Rectangle caret = anchor.Value;
+                int gap = S(8);
+                x = caret.Left - S(12);
+                y = caret.Top - size.Height - gap;
+                if (y < area.Top + S(4)) y = caret.Bottom + gap;
+                x = Math.Max(area.Left + S(8), Math.Min(x, area.Right - size.Width - S(8)));
+                y = Math.Max(area.Top + S(4), Math.Min(y, area.Bottom - size.Height - S(4)));
+            }
+            else
+            {
+                bool right = Corner == "BottomRight" || Corner == "TopRight";
+                bool top = Corner == "TopLeft" || Corner == "TopRight";
+                x = right ? area.Right - size.Width - margin : area.Left + margin;
+                y = top ? area.Top + margin : area.Bottom - size.Height - margin;
+            }
             Rectangle bounds = new Rectangle(new Point(x, y), size);
             Bounds = bounds;
             Invalidate();

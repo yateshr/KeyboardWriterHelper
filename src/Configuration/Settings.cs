@@ -89,13 +89,18 @@ namespace KeyboardWriterHelper
         public volatile bool FixOnPunctuation = true, CapitalizeSentences = true, FixTwoCapitals = true,
                              FixPhrases = true, DoubleSpacePeriod, UseContext = true, AcceptVariants = true,
                              RememberTypos, LearnPersonalVocabulary, SmartDashes, SmartArrows, SmartEllipsis,
-                             SkipFullscreenGames = true, ShowCandidatePopup = true, SmartCompose = true, CheckForUpdates = true;
+                             SkipFullscreenGames = true, ShowCandidatePopup = true, SmartCompose = true, CheckForUpdates = true, FixVowelless = true,
+                             AcceptRemoteInput = true, SkipRemoteWindows = true;
         public volatile Hotkey PauseHotkey = Hotkey.Parse("Ctrl+Alt+K"), NextHotkey = Hotkey.Parse("Ctrl+Alt+N");
         // The English spelling that supplies the suggestions ("" = the first one installed).
         public volatile string MainLanguage = "";
         public volatile string KeyboardLayout = "Auto";
-        // Where the suggestion bar appears: BottomLeft, BottomRight, TopLeft or TopRight.
-        public volatile string PopupCorner = "BottomLeft";
+        // Where the suggestion bar appears: NearCaret (by the text cursor), or BottomLeft,
+        // BottomRight, TopLeft or TopRight. Where the cursor cannot be found it goes to BottomLeft.
+        public volatile string PopupCorner = "NearCaret";
+        // Which version of this file the settings were saved by (see the migration in the constructor).
+        int savedVersion;
+        const int SettingsVersion = 3;
 
         // path = null keeps the defaults and saves nothing (the self-test).
         public Settings(string path)
@@ -126,15 +131,21 @@ namespace KeyboardWriterHelper
                     else if (key == "showCandidatePopup") ShowCandidatePopup = value;
                     else if (key == "smartCompose") SmartCompose = value;
                     else if (key == "checkForUpdates") CheckForUpdates = value;
+                    else if (key == "fixVowelless") FixVowelless = value;
+                    else if (key == "acceptRemoteInput") AcceptRemoteInput = value;
+                    else if (key == "skipRemoteWindows") SkipRemoteWindows = value;
                     else if (key == "mainLanguage") MainLanguage = text;
                     else if (key == "keyboardLayout") KeyboardLayout = text;
                     else if (key == "popupCorner") PopupCorner = text;
+                    else if (key == "settingsVersion") int.TryParse(text, out savedVersion);
                     else if (key == "pauseHotkey") PauseHotkey = Hotkey.Parse(text) ?? PauseHotkey;
                     else if (key == "nextHotkey") NextHotkey = Hotkey.Parse(text) ?? NextHotkey;
                 }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            // Before version 3 the bar was always in the bottom left corner: it now follows the text cursor.
+            if (savedVersion < SettingsVersion && PopupCorner == "BottomLeft") PopupCorner = "NearCaret";
         }
 
         // Writes a whole file so that a crash or a full disk never leaves it half
@@ -202,9 +213,13 @@ namespace KeyboardWriterHelper
                     "showCandidatePopup=" + Text(ShowCandidatePopup) +
                     "smartCompose=" + Text(SmartCompose) +
                     "checkForUpdates=" + Text(CheckForUpdates) +
+                    "fixVowelless=" + Text(FixVowelless) +
+                    "acceptRemoteInput=" + Text(AcceptRemoteInput) +
+                    "skipRemoteWindows=" + Text(SkipRemoteWindows) +
                     "mainLanguage=" + MainLanguage + "\r\n" +
                     "keyboardLayout=" + KeyboardLayout + "\r\n" +
                     "popupCorner=" + PopupCorner + "\r\n" +
+                    "settingsVersion=" + SettingsVersion + "\r\n" +
                     "pauseHotkey=" + PauseHotkey + "\r\n" +
                     "nextHotkey=" + NextHotkey + "\r\n");
             }
